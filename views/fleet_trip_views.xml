@@ -5,7 +5,7 @@
         <field name="name">top.fleet.trip.list</field>
         <field name="model">top.fleet.trip</field>
         <field name="arch" type="xml">
-            <list string="Transport Work Orders (TWO)" create="false" sample="1">
+            <list string="Transport Requests" create="false" sample="1">
                 <field name="name" decoration-bf="1"/>
                 <field name="fleet_order_type" widget="badge"
                        decoration-warning="fleet_order_type == 'heavy'"
@@ -154,6 +154,29 @@
                     </div>
 
                     <notebook>
+                        <page name="fuel_perdiem_page" string="Fuel &amp; Per-Diem Requests">
+                            <group string="Fuel Requests">
+                                <field name="fuel_request_ids" nolabel="1" context="{'default_trip_id': id, 'default_transport_request_id': request_id}">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="date"/>
+                                        <field name="estimated_fuel_liters"/>
+                                        <field name="total_fuel_liters"/>
+                                        <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Per-Diem Requests">
+                                <field name="perdiem_request_ids" nolabel="1" context="{'default_trip_id': id, 'default_transport_request_id': request_id}">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="date"/>
+                                        <field name="total_amount"/>
+                                        <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
                         <page name="route_page" string="Route and Waypoints">
                             <group>
                                 <group string="Trip Endpoints">
@@ -355,7 +378,7 @@
                 <field name="planned_departure"/>
                 <field name="state"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <strong class="o_kanban_record_title text-primary">
@@ -434,17 +457,17 @@
 
     <!-- Window Actions -->
     <record id="action_top_fleet_trip_all" model="ir.actions.act_window">
-        <field name="name">Transport Work Orders (TWO)</field>
+        <field name="name">Transport Requests</field>
         <field name="res_model">top.fleet.trip</field>
         <field name="view_mode">list,kanban,calendar,form</field>
         <field name="search_view_id" ref="view_top_fleet_trip_search"/>
         <field name="domain">[('request_id', '!=', False)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                No active Transport Work Orders!
+                No active Transport Requests!
             </p>
             <p>
-                Transport Work Orders (TWO) are generated automatically from approved Transport Requests upon vehicle &amp; driver assignment.
+                Transport Requests are generated automatically from approved Transport Requests upon vehicle &amp; driver assignment.
             </p>
         </field>
     </record>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Transport Work Order List View -->
+    <!-- Transport Request List View -->
     <record id="view_transport_work_order_list" model="ir.ui.view">
         <field name="name">top.transport.work.order.list</field>
         <field name="model">top.transport.work.order</field>
         <field name="arch" type="xml">
-            <list string="Transport Work Orders" decoration-info="state=='draft'" decoration-primary="state=='confirmed'" decoration-warning="state=='in_progress'" decoration-success="state=='completed'">
+            <list string="Transport Requests" decoration-info="state=='draft'" decoration-primary="state=='confirmed'" decoration-warning="state=='in_progress'" decoration-success="state=='completed'">
                 <field name="name"/>
                 <field name="date"/>
                 <field name="total_est_km" sum="Total Distance"/>
@@ -16,12 +16,12 @@
         </field>
     </record>
 
-    <!-- Transport Work Order Form View -->
+    <!-- Transport Request Form View -->
     <record id="view_transport_work_order_form" model="ir.ui.view">
         <field name="name">top.transport.work.order.form</field>
         <field name="model">top.transport.work.order</field>
         <field name="arch" type="xml">
-            <form string="Transport Work Order">
+            <form string="Transport Request">
                 <header>
                     <button name="action_confirm" string="Confirm" type="object" invisible="state != 'draft'" class="oe_highlight"/>
                     <button name="action_dispatch" string="Dispatch" type="object" invisible="state not in ('ready','confirmed')" class="oe_highlight" confirm="Are you sure you want to dispatch this work order?"/>
@@ -108,12 +108,12 @@
         </field>
     </record>
 
-    <!-- Transport Work Order Search View -->
+    <!-- Transport Request Search View -->
     <record id="view_transport_work_order_search" model="ir.ui.view">
         <field name="name">top.transport.work.order.search</field>
         <field name="model">top.transport.work.order</field>
         <field name="arch" type="xml">
-            <search string="Search Transport Work Orders">
+            <search string="Search Transport Requests">
                 <field name="name" string="Work Order Number"/>
                 <field name="state"/>
                 <separator/>
@@ -132,7 +132,7 @@
         </field>
     </record>
 
-    <!-- Transport Work Order Kanban View -->
+    <!-- Transport Request Kanban View -->
     <record id="view_transport_work_order_kanban" model="ir.ui.view">
         <field name="name">top.transport.work.order.kanban</field>
         <field name="model">top.transport.work.order</field>
@@ -175,7 +175,7 @@
         </field>
     </record>
 
-    <!-- Transport Work Order Gantt View -->
+    <!-- Transport Request Gantt View -->
     <record id="view_transport_work_order_gantt" model="ir.ui.view">
         <field name="name">top.transport.work.order.gantt</field>
         <field name="model">top.transport.work.order</field>
@@ -184,6 +184,8 @@
                 date_start="estimated_start_date" 
                 date_stop="estimated_completion_date"
                 default_group_by="vehicle_ids"
+                default_scale="week"
+                scales="day,week,month"
                 color="state"
                 decoration-success="state == 'completed'"
                 decoration-warning="state == 'in_progress'"
@@ -229,35 +231,35 @@
         </field>
     </record>
 
-    <!-- Transport Work Order Action -->
+    <!-- Transport Request Action -->
     <record id="action_transport_work_order" model="ir.actions.act_window">
-        <field name="name">Transport Work Orders</field>
+        <field name="name">Transport Requests</field>
         <field name="res_model">top.transport.work.order</field>
         <field name="view_mode">list,kanban,form,gantt</field>
         <field name="context">{'search_default_in_progress': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Create your first Transport Work Order
+                Create your first Transport Request
             </p>
             <p>
-                Transport Work Orders consolidate multiple transport requests into a single dispatch order.
+                Transport Requests consolidate multiple transport requests into a single dispatch order.
                 Use the Request Consolidation wizard to merge compatible requests.
             </p>
         </field>
     </record>
 
-    <!-- Transport Work Order Gantt Scheduler Action (Standalone) -->
+    <!-- Transport Request Gantt Scheduler Action (Standalone) -->
     <record id="action_transport_work_order_gantt" model="ir.actions.act_window">
-        <field name="name">TWO Scheduler</field>
+        <field name="name">TR Scheduler</field>
         <field name="res_model">top.transport.work.order</field>
-        <field name="view_mode">list,kanban,form,gantt</field>
+        <field name="view_mode">gantt,list,kanban,form</field>
         <field name="view_id" ref="view_transport_work_order_gantt"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No work orders scheduled
             </p>
             <p>
-                The Gantt scheduler provides a visual timeline of transport work orders.
+                The Gantt scheduler provides a visual timeline of transport requests.
                 Group by vehicle or driver to see resource allocation and prevent conflicts.
             </p>
         </field>

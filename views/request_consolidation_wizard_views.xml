@@ -51,10 +51,12 @@
 
     <!-- Request Consolidation Wizard Action -->
     <record id="action_request_consolidation_wizard" model="ir.actions.act_window">
-        <field name="name">Consolidate Requests</field>
+        <field name="name">Merge / Consolidate Requests</field>
         <field name="res_model">request.consolidation.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
+        <field name="binding_model_id" ref="model_top_transport_request"/>
+        <field name="binding_view_types">list</field>
     </record>
 
 </odoo>

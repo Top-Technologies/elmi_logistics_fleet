@@ -46,13 +46,11 @@ class MdoIncident(models.Model):
         'fleet.vehicle',
         string='Machine/Vehicle',
         required=True,
-        domain="[('fleet_category', '=', 'machinery')]"
     )
     operator_id = fields.Many2one(
         'hr.employee',
         string='Operator',
         required=True,
-        domain="[('is_operator', '=', True)]"
     )
     
     # Location
@@ -238,9 +236,35 @@ class MdoIncident(models.Model):
         for incident in self:
             incident.attachment_count = len(incident.attachment_ids)
     
+    @api.onchange('mdo_id')
+    def _onchange_mdo_id(self):
+        if self.mdo_id:
+            if self.mdo_id.vehicle_id:
+                self.vehicle_id = self.mdo_id.vehicle_id
+            op = self.mdo_id.operator_id or self.mdo_id.custodian_employee_id
+            if op:
+                self.operator_id = op
+            if self.mdo_id.project_site_id:
+                self.location_id = self.mdo_id.project_site_id
+                if not self.location_description:
+                    self.location_description = self.mdo_id.project_site_id.name
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get('mdo_id'):
+                mdo = self.env['top.machinery.deployment.order'].browse(vals['mdo_id'])
+                if mdo.exists():
+                    if not vals.get('vehicle_id') and mdo.vehicle_id:
+                        vals['vehicle_id'] = mdo.vehicle_id.id
+                    if not vals.get('operator_id'):
+                        op = mdo.operator_id or mdo.custodian_employee_id
+                        if op:
+                            vals['operator_id'] = op.id
+                    if not vals.get('location_id') and mdo.project_site_id:
+                        vals['location_id'] = mdo.project_site_id.id
+                    if not vals.get('location_description') and mdo.project_site_id:
+                        vals['location_description'] = mdo.project_site_id.name
             if vals.get('name', 'New') == 'New':
                 date_str = fields.Date.today().strftime('%y%m%d')
                 sequence = self.env['ir.sequence'].next_by_code('mdo.incident') or '001'

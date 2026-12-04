@@ -31,9 +31,14 @@ class FleetFuelRequest(models.Model):
     )
     
     # Source
+    transport_request_id = fields.Many2one(
+        'top.transport.request',
+        string='Transport Request',
+        ondelete='cascade'
+    )
     two_id = fields.Many2one(
         'top.transport.work.order',
-        string='Transport Work Order',
+        string='Consolidated Request',
         ondelete='cascade'
     )
     trip_id = fields.Many2one(
@@ -130,9 +135,21 @@ class FleetFuelRequest(models.Model):
                 request.fuel_variance_liters = 0.0
                 request.fuel_variance_pct = 0.0
     
+    @api.onchange('trip_id')
+    def _onchange_trip_id_set_tr(self):
+        if self.trip_id and not self.transport_request_id:
+            tr = self.trip_id.request_id or self.trip_id.request_ids[:1]
+            if tr:
+                self.transport_request_id = tr
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get('trip_id') and not vals.get('transport_request_id'):
+                trip = self.env['top.fleet.trip'].browse(vals['trip_id'])
+                tr = trip.request_id or trip.request_ids[:1]
+                if tr:
+                    vals['transport_request_id'] = tr.id
             if vals.get('name', 'New') == 'New':
                 date_str = fields.Date.today().strftime('%y%m%d')
                 sequence = self.env['ir.sequence'].next_by_code('fleet.fuel.request') or '001'

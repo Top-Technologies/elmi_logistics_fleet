@@ -6,7 +6,7 @@ from datetime import timedelta
 
 class TransportWorkOrder(models.Model):
     _name = 'top.transport.work.order'
-    _description = 'Transport Work Order - Multi-Request Consolidation'
+    _description = 'Transport Request - Multi-Request Consolidation'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'date desc, id desc'
     
@@ -194,9 +194,10 @@ class TransportWorkOrder(models.Model):
     @api.depends('estimated_start_date', 'total_est_km')
     def _compute_estimated_completion(self):
         for two in self:
-            if two.estimated_start_date and two.total_est_km > 0:
-                # Estimate 50 km/hour average speed
-                hours = two.total_est_km / 50.0
+            if two.estimated_start_date:
+                # Estimate 50 km/hour average speed, minimum 8 hours so Gantt always has a valid stop date
+                hours = (two.total_est_km / 50.0) if two.total_est_km > 0 else 8.0
+                hours = max(hours, 4.0)
                 two.estimated_completion_date = two.estimated_start_date + timedelta(hours=hours)
             else:
                 two.estimated_completion_date = False
@@ -207,7 +208,7 @@ class TransportWorkOrder(models.Model):
             if vals.get('name', 'New') == 'New':
                 date_str = fields.Date.today().strftime('%y%m%d')
                 sequence = self.env['ir.sequence'].next_by_code('top.transport.work.order') or '001'
-                vals['name'] = f'TWO_{date_str}_{sequence}'
+                vals['name'] = f'TR_{date_str}_{sequence}'
         return super().create(vals_list)
     
     def action_confirm(self):
@@ -341,7 +342,7 @@ class TransportWorkOrder(models.Model):
         }
 
     def action_view_waypoints(self):
-        """View waypoints for this transport work order"""
+        """View waypoints for this transport request"""
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',

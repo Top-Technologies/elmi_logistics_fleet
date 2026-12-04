@@ -3,13 +3,13 @@ from odoo import api, fields, models, _
 
 class TwoAmendment(models.Model):
     _name = 'top.two.amendment'
-    _description = 'Transport Work Order Post-Commencement Amendment'
+    _description = 'Transport Request Post-Commencement Amendment'
     _inherit = ['mail.thread']
     _order = 'amendment_date desc, id desc'
 
     two_id = fields.Many2one(
         'top.fleet.trip',
-        string='Transport Work Order (TWO)',
+        string='Transport Request',
         required=True,
         ondelete='cascade',
         index=True,

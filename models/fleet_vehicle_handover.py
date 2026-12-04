@@ -34,9 +34,10 @@ class FleetVehicleHandover(models.Model):
         tracking=True,
     )
     handover_type = fields.Selection([
-        ('issue', 'Handover to Custodian / Site'),
-        ('return', 'Return from Custodian / Site'),
-    ], string='Handover Type', default='issue', required=True, tracking=True)
+        ('issue', 'Dispatch / Issue to Site'),
+        ('return', 'Return from Site'),
+    ], string='Handover Type', default='issue', required=True, tracking=True,
+        help='Select whether the machine/vehicle is being issued out to the site or returned back to the depot.')
 
     handover_date = fields.Datetime(
         string='Handover Date',
@@ -94,12 +95,13 @@ class FleetVehicleHandover(models.Model):
             rec.state = 'confirmed'
             # Also log to fleet.meter.reading
             meter_type = 'hours' if rec.vehicle_id.fleet_type == 'heavy' else 'km'
+            handover_label = dict(rec._fields['handover_type'].selection).get(rec.handover_type, rec.handover_type)
             self.env['fleet.meter.reading'].create({
-                ('vehicle_id'): rec.vehicle_id.id,
-                ('meter_type'): meter_type,
-                ('value'): rec.meter_reading,
-                ('reading_date'): rec.handover_date,
-                ('source'): 'dispatch',
-                ('task_description'): f"Digital Handover ({rec.get_handover_type_display()} - {rec.name})",
-                ('operator_id'): rec.holder_id.id,
+                'vehicle_id': rec.vehicle_id.id,
+                'meter_type': meter_type,
+                'value': rec.meter_reading,
+                'reading_date': rec.handover_date,
+                'source': 'dispatch',
+                'task_description': f"Digital Handover ({handover_label} - {rec.name})",
+                'operator_id': rec.holder_id.id,
             })

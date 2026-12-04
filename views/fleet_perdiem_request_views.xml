@@ -5,13 +5,13 @@
         <field name="name">fleet.perdiem.request.tree</field>
         <field name="model">fleet.perdiem.request</field>
         <field name="arch" type="xml">
-            <list string="Per-Diem Requests" decoration-info="state=='draft'" decoration-warning="state=='pending_approval'" decoration-success="state=='approved'">
+            <list string="Per-Diem Requests" decoration-info="state=='draft'" decoration-warning="state=='submitted'" decoration-success="state=='approved'">
                 <field name="name"/>
                 <field name="date"/>
-                <field name="two_id"/>
+                <field name="transport_request_id"/>
                 <field name="mdo_id"/>
                 <field name="total_amount" sum="Total Amount"/>
-                <field name="state" widget="badge" decoration-info="state=='draft'" decoration-warning="state=='pending_approval'" decoration-success="state=='approved'" decoration-danger="state=='cancelled'"/>
+                <field name="state" widget="badge" decoration-info="state=='draft'" decoration-warning="state=='submitted'" decoration-success="state=='approved'" decoration-danger="state=='cancelled'"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -25,10 +25,10 @@
             <form string="Per-Diem Request">
                 <header>
                     <button name="action_submit" string="Submit for Approval" type="object" invisible="state != 'draft'" class="oe_highlight"/>
-                    <button name="action_approve" string="Approve" type="object" invisible="state != 'pending_approval'" class="oe_highlight" groups="elmi_logistics_fleet.group_fleet_manager"/>
+                    <button name="action_approve" string="Approve" type="object" invisible="state != 'submitted'" class="oe_highlight" groups="elmi_logistics_fleet.group_fleet_manager,base.group_system"/>
                     <button name="action_mark_paid" string="Mark Paid" type="object" invisible="state != 'approved'" class="oe_highlight" confirm="Confirm per-diem has been paid?"/>
-                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('paid', 'cancelled')" groups="elmi_logistics_fleet.group_fleet_manager" confirm="Are you sure you want to cancel this per-diem request?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved,paid"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('paid', 'cancelled')" groups="elmi_logistics_fleet.group_fleet_manager,base.group_system" confirm="Are you sure you want to cancel this per-diem request?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,paid"/>
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
@@ -39,7 +39,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="two_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="transport_request_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="mdo_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="date" readonly="state != 'draft'"/>
                         </group>
@@ -94,12 +94,12 @@
         <field name="arch" type="xml">
             <search string="Search Per-Diem Requests">
                 <field name="name" string="Request Number"/>
-                <field name="two_id" string="Work Order"/>
+                <field name="transport_request_id" string="Transport Request"/>
                 <field name="mdo_id" string="MDO"/>
                 <field name="state"/>
                 <separator/>
                 <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
-                <filter string="Pending Approval" name="pending_approval" domain="[('state','=','pending_approval')]"/>
+                <filter string="Pending Approval" name="pending_approval" domain="[('state','=','submitted')]"/>
                 <filter string="Approved" name="approved" domain="[('state','=','approved')]"/>
                 <filter string="Paid" name="paid" domain="[('state','=','paid')]"/>
                 <filter string="Cancelled" name="cancelled" domain="[('state','=','cancelled')]"/>
@@ -108,7 +108,7 @@
                 <filter string="This Week" name="this_week" domain="[('date','&gt;=', (context_today()-datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d'))]"/>
                 <filter string="This Month" name="this_month" domain="[('date','&gt;=', context_today().strftime('%Y-%m-01'))]"/>
                 <group>
-                    <filter string="Work Order" name="group_two" context="{'group_by':'two_id'}"/>
+                    <filter string="Transport Request" name="group_tr" context="{'group_by':'transport_request_id'}"/>
                     <filter string="State" name="group_state" context="{'group_by':'state'}"/>
                     <filter string="Request Date" name="group_date" context="{'group_by':'date:month'}"/>
                 </group>
@@ -127,7 +127,7 @@
                 No per-diem requests yet
             </p>
             <p>
-                Per-diem requests are automatically generated when Transport Work Orders are confirmed.
+                Per-diem requests are automatically generated when Transport Requests are confirmed.
                 They calculate per-diem allowances based on trip duration and company policy.
             </p>
         </field>

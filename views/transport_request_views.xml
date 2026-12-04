@@ -406,8 +406,9 @@
                 <field name="required_date"/>
                 <field name="priority"/>
                 <field name="state"/>
+                <field name="gantt_color"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <strong class="o_kanban_record_title text-primary">
@@ -447,7 +448,66 @@
                 <field name="origin"/>
                 <field name="destination"/>
                 <field name="state"/>
+                <field name="gantt_color"/>
             </calendar>
+        </field>
+    </record>
+
+    <!-- Gantt View for Transport Requests -->
+    <record id="view_top_transport_request_gantt" model="ir.ui.view">
+        <field name="name">top.transport.request.gantt</field>
+        <field name="model">top.transport.request</field>
+        <field name="arch" type="xml">
+            <gantt
+                date_start="required_date"
+                date_stop="return_date"
+                default_group_by="assigned_vehicle_id"
+                default_scale="week"
+                scales="day,week,month"
+                color="gantt_color"
+                decoration-success="state in ('completed', 'reconciled', 'closed')"
+                decoration-warning="state in ('assigned', 'dispatched', 'in_transit')"
+                decoration-info="state in ('approved', 'vehicle_search')"
+                decoration-danger="state in ('rejected', 'cancelled')"
+                plan="false"
+                create="true"
+                edit="true"
+                delete="false">
+                <field name="name"/>
+                <field name="assigned_vehicle_id"/>
+                <field name="assigned_driver_id"/>
+                <field name="origin"/>
+                <field name="destination"/>
+                <field name="state"/>
+                <field name="gantt_color"/>
+                <templates>
+                    <div t-name="gantt-popover">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12">
+                                    <strong><t t-esc="name"/></strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-5">Vehicle:</div>
+                                <div class="col-7"><t t-esc="assigned_vehicle_id and assigned_vehicle_id[1] or 'Unassigned'"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-5">Driver:</div>
+                                <div class="col-7"><t t-esc="assigned_driver_id and assigned_driver_id[1] or 'Unassigned'"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-5">Route:</div>
+                                <div class="col-7"><t t-esc="origin"/> → <t t-esc="destination"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-5">Status:</div>
+                                <div class="col-7"><t t-esc="state"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </templates>
+            </gantt>
         </field>
     </record>
 
@@ -497,10 +557,27 @@
     </record>
 
     <!-- Main Window Action -->
+    <record id="action_top_transport_request_gantt" model="ir.actions.act_window">
+        <field name="name">TR Scheduler</field>
+        <field name="res_model">top.transport.request</field>
+        <field name="view_mode">gantt,list,kanban,form</field>
+        <field name="view_id" ref="view_top_transport_request_gantt"/>
+        <field name="search_view_id" ref="view_top_transport_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No transport requests scheduled
+            </p>
+            <p>
+                The TR Scheduler displays all Transport Requests grouped by assigned vehicle across the timeline.
+            </p>
+        </field>
+    </record>
+
+    <!-- Main Window Action -->
     <record id="action_top_transport_request_all" model="ir.actions.act_window">
         <field name="name">Transport Requests</field>
         <field name="res_model">top.transport.request</field>
-        <field name="view_mode">list,kanban,calendar,form</field>
+        <field name="view_mode">list,kanban,calendar,gantt,form</field>
         <field name="search_view_id" ref="view_top_transport_request_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

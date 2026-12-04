@@ -51,7 +51,7 @@ class FleetTripWaypoint(models.Model):
     # TWO/MDO relationship
     two_id = fields.Many2one(
         'top.transport.work.order',
-        string='Transport Work Order',
+        string='Transport Request',
         help='TWO this waypoint belongs to'
     )
     mdo_id = fields.Many2one(

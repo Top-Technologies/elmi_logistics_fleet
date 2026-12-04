@@ -5,15 +5,15 @@
         <field name="name">fleet.fuel.request.list</field>
         <field name="model">fleet.fuel.request</field>
         <field name="arch" type="xml">
-            <list string="Fuel Requests" decoration-info="state=='draft'" decoration-warning="state=='pending_approval'" decoration-success="state=='approved'">
+            <list string="Fuel Requests" decoration-info="state=='draft'" decoration-warning="state=='submitted'" decoration-success="state=='approved'">
                 <field name="name"/>
                 <field name="date"/>
-                <field name="two_id"/>
+                <field name="transport_request_id"/>
                 <field name="mdo_id"/>
                 <field name="estimated_fuel_liters" sum="Total Estimated (L)"/>
                 <field name="total_fuel_liters" sum="Total Fuel (L)"/>
                 <field name="actual_fuel_liters" sum="Total Actual (L)"/>
-                <field name="state" widget="badge" decoration-info="state=='draft'" decoration-warning="state=='pending_approval'" decoration-success="state=='approved'" decoration-danger="state=='rejected'"/>
+                <field name="state" widget="badge" decoration-info="state=='draft'" decoration-warning="state=='submitted'" decoration-success="state=='approved'" decoration-danger="state=='cancelled'"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -27,10 +27,10 @@
             <form string="Fuel Request">
                 <header>
                     <button name="action_submit" string="Submit for Approval" type="object" invisible="state != 'draft'" class="oe_highlight"/>
-                    <button name="action_approve" string="Approve" type="object" invisible="state != 'pending_approval'" class="oe_highlight" groups="elmi_logistics_fleet.group_fleet_manager"/>
-                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('issued', 'cancelled')" groups="elmi_logistics_fleet.group_fleet_manager" confirm="Are you sure you want to cancel this fuel request?"/>
+                    <button name="action_approve" string="Approve" type="object" invisible="state != 'submitted'" class="oe_highlight" groups="elmi_logistics_fleet.group_fleet_manager,base.group_system"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('issued', 'cancelled')" groups="elmi_logistics_fleet.group_fleet_manager,base.group_system" confirm="Are you sure you want to cancel this fuel request?"/>
                     <button name="action_issue" string="Issue Fuel" type="object" invisible="state != 'approved'" class="oe_highlight" confirm="Confirm fuel has been issued?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,pending_approval,approved,issued"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,issued"/>
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger" invisible="state != 'rejected'"/>
@@ -41,7 +41,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="two_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="transport_request_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="mdo_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="date" readonly="state != 'draft'"/>
                         </group>
@@ -80,12 +80,12 @@
         <field name="arch" type="xml">
             <search string="Search Fuel Requests">
                 <field name="name" string="Request Number"/>
-                <field name="two_id" string="Work Order"/>
+                <field name="transport_request_id" string="Transport Request"/>
                 <field name="mdo_id" string="MDO"/>
                 <field name="state"/>
                 <separator/>
                 <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
-                <filter string="Pending Approval" name="pending_approval" domain="[('state','=','pending_approval')]"/>
+                <filter string="Pending Approval" name="pending_approval" domain="[('state','=','submitted')]"/>
                 <filter string="Approved" name="approved" domain="[('state','=','approved')]"/>
                 <filter string="Issued" name="issued" domain="[('state','=','issued')]"/>
                 <filter string="Rejected" name="rejected" domain="[('state','=','rejected')]"/>
@@ -94,7 +94,7 @@
                 <filter string="This Week" name="this_week" domain="[('date','&gt;=', (context_today()-datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d'))]"/>
                 <filter string="This Month" name="this_month" domain="[('date','&gt;=', context_today().strftime('%Y-%m-01'))]"/>
                 <group>
-                    <filter string="Work Order" name="group_two" context="{'group_by':'two_id'}"/>
+                    <filter string="Transport Request" name="group_tr" context="{'group_by':'transport_request_id'}"/>
                     <filter string="State" name="group_state" context="{'group_by':'state'}"/>
                     <filter string="Request Date" name="group_date" context="{'group_by':'date:month'}"/>
                 </group>
@@ -113,7 +113,7 @@
                 No fuel requests yet
             </p>
             <p>
-                Fuel requests are automatically generated when Transport Work Orders are confirmed.
+                Fuel requests are automatically generated when Transport Requests are confirmed.
                 They calculate fuel requirements based on trip distance and vehicle consumption rates.
             </p>
         </field>

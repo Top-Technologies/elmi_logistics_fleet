@@ -159,6 +159,18 @@ class FleetTrip(models.Model):
     enroute_distance_added = fields.Float(string='En-Route Distance Added (km)', default=0.0, copy=False, help='Net distance added by en-route stop modifications.')
     actual_distance = fields.Float(string='Actual Distance (km)', compute='_compute_actual_distance', store=True, readonly=False, tracking=True)
 
+    # Linked Fuel & Per-Diem Requests
+    fuel_request_ids = fields.One2many(
+        'fleet.fuel.request',
+        'trip_id',
+        string='Fuel Requests',
+    )
+    perdiem_request_ids = fields.One2many(
+        'fleet.perdiem.request',
+        'trip_id',
+        string='Per-Diem Requests',
+    )
+
     # TWO Blueprint Consolidation & Amendments
     amendment_ids = fields.One2many(
         'top.two.amendment',
@@ -631,6 +643,12 @@ class FleetTrip(models.Model):
                         'default_has_perdiem_request': has_perdiem,
                     },
                 }
+            unapproved_fuel = trip.fuel_request_ids.filtered(lambda r: r.state in ('draft', 'submitted'))
+            unapproved_perdiem = trip.perdiem_request_ids.filtered(lambda r: r.state in ('draft', 'submitted'))
+            if unapproved_fuel or unapproved_perdiem:
+                raise UserError(_(
+                    "Cannot dispatch yet: linked Fuel Request(s) and/or Per-Diem Request(s) must be approved first."
+                ))
         for trip in self:
             if trip.state != 'ready':
                 raise UserError(_("Only trips in 'Ready' state can be dispatched."))

@@ -296,11 +296,35 @@ class TransportRequest(models.Model):
         index=True,
         copy=False,
     )
+    gantt_color = fields.Integer(
+        string='Gantt Color',
+        compute='_compute_gantt_color',
+    )
+
+    @api.depends('state')
+    def _compute_gantt_color(self):
+        color_map = {
+            'draft': 0,           # Gray
+            'submitted': 3,       # Yellow / Amber
+            'under_review': 3,    # Yellow / Amber
+            'approved': 4,        # Blue
+            'vehicle_search': 4,  # Blue
+            'assigned': 5,        # Purple
+            'dispatched': 2,      # Orange
+            'in_transit': 2,      # Orange
+            'completed': 10,      # Green
+            'reconciled': 10,     # Green
+            'closed': 10,         # Green
+            'rejected': 1,        # Red
+            'cancelled': 1,       # Red
+        }
+        for rec in self:
+            rec.gantt_color = color_map.get(rec.state, 0)
 
     # Consolidation tracking (Requirements 2 & 3)
     two_id = fields.Many2one(
         'top.transport.work.order',
-        string='Transport Work Order (TWO)',
+        string='Transport Request',
         readonly=True,
         tracking=True,
         help='TWO this request was consolidated into'

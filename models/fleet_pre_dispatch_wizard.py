@@ -23,7 +23,7 @@ class FleetPreDispatchWizard(models.TransientModel):
     )
     emergency_buffer_pct = fields.Float(
         string='Emergency Buffer (%)',
-        default=10.0,
+        default=0.0,
     )
 
     raise_perdiem_request = fields.Boolean(
@@ -31,7 +31,7 @@ class FleetPreDispatchWizard(models.TransientModel):
         default=False,
         help='Create a Per-Diem Request for this order before dispatching',
     )
-    trip_days = fields.Integer(string='Duration (Days)', default=1)
+    trip_days = fields.Integer(string='Duration (Days)', default=0)
     daily_rate = fields.Float(string='Daily Rate', digits=(10, 2))
     currency_id = fields.Many2one(
         'res.currency',
@@ -40,30 +40,36 @@ class FleetPreDispatchWizard(models.TransientModel):
 
     def _create_requested_records(self):
         self.ensure_one()
+        created = []
         if self.raise_fuel_request and not self.has_fuel_request:
             fuel_vals = {
                 'estimated_fuel_liters': self.estimated_fuel_liters or 0.0,
-                'emergency_buffer_pct': self.emergency_buffer_pct,
+                'emergency_buffer_pct': self.emergency_buffer_pct or 0.0,
                 'state': 'draft',
             }
             if self.trip_id:
                 fuel_vals['trip_id'] = self.trip_id.id
+                if self.trip_id.request_id:
+                    fuel_vals['transport_request_id'] = self.trip_id.request_id.id
             if self.mdo_id:
                 fuel_vals['mdo_id'] = self.mdo_id.id
             fuel_req = self.env['fleet.fuel.request'].create(fuel_vals)
+            created.append(f"Fuel Request {fuel_req.name}")
             if self.trip_id:
                 self.trip_id.message_post(
-                    body=_("Fuel Request %s raised at dispatch.") % fuel_req.name
+                    body=_("Fuel Request %s created (pending approval before dispatch).") % fuel_req.name
                 )
             elif self.mdo_id:
                 self.mdo_id.message_post(
-                    body=_("Fuel Request %s raised at dispatch.") % fuel_req.name
+                    body=_("Fuel Request %s created (pending approval before dispatch).") % fuel_req.name
                 )
 
         if self.raise_perdiem_request and not self.has_perdiem_request:
             perdiem_vals = {'state': 'draft'}
             if self.trip_id:
                 perdiem_vals['trip_id'] = self.trip_id.id
+                if self.trip_id.request_id:
+                    perdiem_vals['transport_request_id'] = self.trip_id.request_id.id
             if self.mdo_id:
                 perdiem_vals['mdo_id'] = self.mdo_id.id
             lines = []
@@ -72,23 +78,25 @@ class FleetPreDispatchWizard(models.TransientModel):
                 driver = self.trip_id.driver_id
             elif self.mdo_id and self.mdo_id.operator_id:
                 driver = self.mdo_id.operator_id
-            if driver:
+            if driver and (self.trip_days or self.daily_rate):
                 lines.append((0, 0, {
                     'employee_id': driver.id,
-                    'trip_days': max(1, self.trip_days or 1),
+                    'trip_days': self.trip_days or 0,
                     'daily_rate': self.daily_rate or 0.0,
                 }))
             if lines:
                 perdiem_vals['line_ids'] = lines
             perdiem_req = self.env['fleet.perdiem.request'].create(perdiem_vals)
+            created.append(f"Per-Diem Request {perdiem_req.name}")
             if self.trip_id:
                 self.trip_id.message_post(
-                    body=_("Per-Diem Request %s raised at dispatch.") % perdiem_req.name
+                    body=_("Per-Diem Request %s created (pending approval before dispatch).") % perdiem_req.name
                 )
             elif self.mdo_id:
                 self.mdo_id.message_post(
-                    body=_("Per-Diem Request %s raised at dispatch.") % perdiem_req.name
+                    body=_("Per-Diem Request %s created (pending approval before dispatch).") % perdiem_req.name
                 )
+        return created
 
     def _do_dispatch(self):
         self.ensure_one()
@@ -100,8 +108,20 @@ class FleetPreDispatchWizard(models.TransientModel):
 
     def action_confirm_and_dispatch(self):
         self.ensure_one()
-        self._create_requested_records()
-        return self._do_dispatch()
+        created = self._create_requested_records()
+        if not created:
+            return self._do_dispatch()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Requests Created (Approval Required)'),
+                'message': _('%s created in Draft state. Please fill & approve before dispatching.') % ', '.join(created),
+                'type': 'info',
+                'sticky': False,
+                'next': {'type': 'ir.actions.act_window_close'},
+            }
+        }
 
     def action_bypass_and_dispatch(self):
         self.ensure_one()

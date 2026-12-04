@@ -1072,5 +1072,99 @@
             <field name="fuel_level">42.0</field>
             <field name="address">Mojo-Hawassa Expressway, Km 142 Near Batu</field>
         </record>
+
+        <!-- ============================================================ -->
+        <!-- DEMO TRANSPORT WORK ORDERS (FOR GANTT SCHEDULER & REPORTS)   -->
+        <!-- ============================================================ -->
+        <record id="demo_two_1" model="top.transport.work.order">
+            <field name="name">TR_DEMO_001</field>
+            <field name="date" eval="(datetime.now() - relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+            <field name="vehicle_ids" eval="[(6, 0, [ref('demo_vehicle_isuzu')])]"/>
+            <field name="driver_ids" eval="[(6, 0, [ref('demo_driver_girma')])]"/>
+            <field name="estimated_start_date" eval="(datetime.now() - relativedelta(days=2, hours=4)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="estimated_completion_date" eval="(datetime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">completed</field>
+            <field name="priority">normal</field>
+            <field name="notes">Demo completed delivery from Main Depot to Adama Hub.</field>
+        </record>
+
+        <record id="demo_two_2" model="top.transport.work.order">
+            <field name="name">TR_DEMO_002</field>
+            <field name="date" eval="datetime.now().strftime('%Y-%m-%d')"/>
+            <field name="vehicle_ids" eval="[(6, 0, [ref('demo_vehicle_hilux')])]"/>
+            <field name="driver_ids" eval="[(6, 0, [ref('demo_driver_mulugeta')])]"/>
+            <field name="estimated_start_date" eval="(datetime.now() - relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="estimated_completion_date" eval="(datetime.now() + relativedelta(days=1, hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">in_progress</field>
+            <field name="priority">high</field>
+            <field name="notes">Demo active dispatch to Hawassa Branch.</field>
+        </record>
+
+        <record id="demo_two_3" model="top.transport.work.order">
+            <field name="name">TR_DEMO_003</field>
+            <field name="date" eval="datetime.now().strftime('%Y-%m-%d')"/>
+            <field name="vehicle_ids" eval="[(6, 0, [ref('demo_vehicle_prado')])]"/>
+            <field name="driver_ids" eval="[(6, 0, [ref('demo_driver_teshale')])]"/>
+            <field name="estimated_start_date" eval="(datetime.now() + relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="estimated_completion_date" eval="(datetime.now() + relativedelta(days=2, hours=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">dispatched</field>
+            <field name="priority">urgent</field>
+            <field name="notes">Demo scheduled executive inspection trip to Jimma Hub.</field>
+        </record>
+
+        <!-- ============================================================ -->
+        <!-- DEMO MACHINERY DEPLOYMENT ORDERS (MDO GANTT & INCIDENTS)     -->
+        <!-- ============================================================ -->
+        <record id="demo_mdo_1" model="top.machinery.deployment.order">
+            <field name="name">MDO_DEMO_001</field>
+            <field name="vehicle_id" ref="demo_vehicle_isuzu"/>
+            <field name="operator_id" ref="demo_driver_girma"/>
+            <field name="project_site_id" ref="location_adama_hub"/>
+            <field name="date_from" eval="(datetime.now() - relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="date_to" eval="(datetime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="meter_metric">hours</field>
+            <field name="state">completed</field>
+            <field name="operating_task">Site material hauling and trench backfilling at Adama Hub.</field>
+        </record>
+
+        <record id="demo_mdo_2" model="top.machinery.deployment.order">
+            <field name="name">MDO_DEMO_002</field>
+            <field name="vehicle_id" ref="demo_vehicle_service_due"/>
+            <field name="operator_id" ref="demo_driver_tariku"/>
+            <field name="project_site_id" ref="location_hawassa_branch"/>
+            <field name="date_from" eval="(datetime.now() - relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="date_to" eval="(datetime.now() + relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="meter_metric">hours</field>
+            <field name="state">in_progress</field>
+            <field name="operating_task">Heavy earthwork &amp; foundation excavation at Hawassa site.</field>
+        </record>
+
+        <record id="demo_mdo_3" model="top.machinery.deployment.order">
+            <field name="name">MDO_DEMO_003</field>
+            <field name="vehicle_id" ref="demo_vehicle_sprinter"/>
+            <field name="operator_id" ref="demo_driver_henok"/>
+            <field name="project_site_id" ref="location_jimma_hub"/>
+            <field name="date_from" eval="(datetime.now() + relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="date_to" eval="(datetime.now() + relativedelta(days=4)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="meter_metric">km</field>
+            <field name="state">approved</field>
+            <field name="operating_task">Crew &amp; light equipment transport to Jimma Hub.</field>
+        </record>
+
+        <!-- Demo MDO Incident on Active Deployment -->
+        <record id="demo_mdo_incident_1" model="mdo.incident">
+            <field name="name">INC_DEMO_001</field>
+            <field name="mdo_id" ref="demo_mdo_2"/>
+            <field name="vehicle_id" ref="demo_vehicle_service_due"/>
+            <field name="operator_id" ref="demo_driver_tariku"/>
+            <field name="location_id" ref="location_hawassa_branch"/>
+            <field name="location_description">Hawassa Site — Sector B Excavation Zone</field>
+            <field name="incident_date" eval="(datetime.now() - relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="incident_type">breakdown</field>
+            <field name="severity">moderate</field>
+            <field name="description">Hydraulic hose leak detected during excavation; machine paused for field repair.</field>
+            <field name="cause">High-pressure hose seal wear.</field>
+            <field name="state">reported</field>
+        </record>
     </data>
 </odoo>

@@ -31,9 +31,14 @@ class FleetPerdiemRequest(models.Model):
     )
     
     # Source
+    transport_request_id = fields.Many2one(
+        'top.transport.request',
+        string='Transport Request',
+        ondelete='cascade'
+    )
     two_id = fields.Many2one(
         'top.transport.work.order',
-        string='Transport Work Order',
+        string='Transport Request',
         ondelete='cascade'
     )
     trip_id = fields.Many2one(
@@ -104,9 +109,21 @@ class FleetPerdiemRequest(models.Model):
         for request in self:
             request.total_amount = sum(request.line_ids.mapped('total_amount'))
     
+    @api.onchange('trip_id')
+    def _onchange_trip_id_set_tr(self):
+        if self.trip_id and not self.transport_request_id:
+            tr = self.trip_id.request_id or self.trip_id.request_ids[:1]
+            if tr:
+                self.transport_request_id = tr
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get('trip_id') and not vals.get('transport_request_id'):
+                trip = self.env['top.fleet.trip'].browse(vals['trip_id'])
+                tr = trip.request_id or trip.request_ids[:1]
+                if tr:
+                    vals['transport_request_id'] = tr.id
             if vals.get('name', 'New') == 'New':
                 date_str = fields.Date.today().strftime('%y%m%d')
                 sequence = self.env['ir.sequence'].next_by_code('fleet.perdiem.request') or '001'

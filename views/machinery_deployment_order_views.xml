@@ -9,8 +9,10 @@
                 <header>
                     <button name="action_approve" string="Approve Deployment" type="object" class="oe_highlight" invisible="state != 'draft'"/>
                     <button name="action_dispatch" string="Dispatch to Site" type="object" class="oe_highlight" invisible="state != 'approved'"/>
+                    <button name="action_start_operations" string="Start Site Operations" type="object" class="oe_highlight" invisible="state != 'dispatched'"/>
                     <button name="action_return_close" string="Return &amp; Close MDO" type="object" class="btn-success" invisible="state not in ('dispatched', 'in_progress')"/>
                     <button name="action_report_incident" string="Report Incident" type="object" class="btn-danger" invisible="state not in ('dispatched', 'in_progress')"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'approved')"/>
                     <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state not in ('completed', 'cancelled')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approved,dispatched,in_progress,completed"/>
                 </header>
@@ -36,7 +38,7 @@
                             <field name="date_to" readonly="state != 'draft'"/>
                             <field name="meter_type" widget="radio" readonly="state != 'draft'"/>
                             <field name="initial_meter_reading" readonly="state not in ('draft', 'approved')"/>
-                            <field name="return_meter_reading" readonly="state not in ('dispatched', 'in_progress')"/>
+                            <field name="return_meter_reading" readonly="state not in ('dispatched', 'in_progress')" required="state in ('dispatched', 'in_progress')"/>
                             <field name="total_operated_units" class="fw-bold fs-5 text-primary"/>
                         </group>
                     </group>
@@ -44,8 +46,31 @@
                         <field name="operating_task" placeholder="e.g. Bulk Earthwork Excavation - ROHA Site Phase 2" readonly="state != 'draft'"/>
                     </group>
                     <notebook>
+                        <page name="fuel_perdiem_page" string="Fuel &amp; Per-Diem Requests">
+                            <group string="Fuel Requests">
+                                <field name="fuel_request_ids" nolabel="1" context="{'default_mdo_id': id}">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="date"/>
+                                        <field name="estimated_fuel_liters"/>
+                                        <field name="total_fuel_liters"/>
+                                        <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Per-Diem Requests">
+                                <field name="perdiem_request_ids" nolabel="1" context="{'default_mdo_id': id}">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="date"/>
+                                        <field name="total_amount"/>
+                                        <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
                         <page name="handovers" string="Digital Handovers &amp; Returns">
-                            <field name="handover_ids">
+                            <field name="handover_ids" context="{'default_mdo_id': id, 'default_vehicle_id': vehicle_id, 'default_holder_id': operator_id or custodian_employee_id}">
                                 <list>
                                     <field name="name"/>
                                     <field name="handover_type" widget="badge"/>
@@ -66,6 +91,28 @@
                                     <field name="reason"/>
                                     <field name="approved_by_id"/>
                                     <field name="date_approved"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="requests" string="Consolidated Requests">
+                            <field name="request_ids" readonly="state != 'draft'">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="requester_id"/>
+                                    <field name="required_date"/>
+                                    <field name="return_date"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="incidents" string="Site Incidents">
+                            <field name="incident_ids" context="{'default_mdo_id': id, 'default_vehicle_id': vehicle_id, 'default_operator_id': operator_id or custodian_employee_id, 'default_location_id': project_site_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="incident_date"/>
+                                    <field name="incident_type"/>
+                                    <field name="severity" widget="badge"/>
+                                    <field name="state" widget="badge"/>
                                 </list>
                             </field>
                         </page>
@@ -110,8 +157,9 @@
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="state"/>
+                <field name="gantt_color"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_card oe_kanban_global_click p-2">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <strong class="text-primary"><field name="name"/></strong>
@@ -134,7 +182,7 @@
     <record id="action_top_machinery_deployment_order" model="ir.actions.act_window">
         <field name="name">Machinery Deployments (MDO)</field>
         <field name="res_model">top.machinery.deployment.order</field>
-        <field name="view_mode">list,kanban,form</field>
+        <field name="view_mode">list,kanban,form,gantt</field>
     </record>
 
     <!-- MDO Gantt View -->
@@ -146,7 +194,9 @@
                 date_start="date_from" 
                 date_stop="date_to"
                 default_group_by="vehicle_id"
-                color="state"
+                default_scale="week"
+                scales="day,week,month"
+                color="gantt_color"
                 decoration-success="state == 'completed'"
                 decoration-warning="state in ('dispatched', 'in_progress')"
                 decoration-info="state == 'approved'"
@@ -160,6 +210,7 @@
                 <field name="project_site_id"/>
                 <field name="operator_id"/>
                 <field name="state"/>
+                <field name="gantt_color"/>
                 <field name="total_operated_units"/>
                 <templates>
                     <div t-name="gantt-popover">
@@ -200,7 +251,7 @@
     <record id="action_top_machinery_deployment_order_gantt" model="ir.actions.act_window">
         <field name="name">MDO Scheduler</field>
         <field name="res_model">top.machinery.deployment.order</field>
-        <field name="view_mode">list,kanban,form,gantt</field>
+        <field name="view_mode">gantt,list,kanban,form</field>
         <field name="view_id" ref="view_top_machinery_deployment_order_gantt"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

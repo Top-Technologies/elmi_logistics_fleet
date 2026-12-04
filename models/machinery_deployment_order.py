@@ -97,6 +97,26 @@ class MachineryDeploymentOrder(models.Model):
     )
     handover_count = fields.Integer(compute='_compute_handover_count')
 
+    # Linked Fuel & Per-Diem Requests
+    fuel_request_ids = fields.One2many(
+        'fleet.fuel.request',
+        'mdo_id',
+        string='Fuel Requests',
+    )
+    perdiem_request_ids = fields.One2many(
+        'fleet.perdiem.request',
+        'mdo_id',
+        string='Per-Diem Requests',
+    )
+
+    # Linked Incidents
+    incident_ids = fields.One2many(
+        'mdo.incident',
+        'mdo_id',
+        string='Site Incidents',
+    )
+    incident_count = fields.Integer(compute='_compute_incident_count')
+
     # Deployment Extensions
     extension_ids = fields.One2many(
         'top.mdo.extension',
@@ -112,6 +132,7 @@ class MachineryDeploymentOrder(models.Model):
         ('completed', 'Returned and Closed'),
         ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', tracking=True)
+    gantt_color = fields.Integer(string='Gantt Color', compute='_compute_gantt_color')
 
     fuel_rule_note = fields.Char(
         string='Fuel Supply Policy',
@@ -128,6 +149,38 @@ class MachineryDeploymentOrder(models.Model):
     def _compute_handover_count(self):
         for rec in self:
             rec.handover_count = len(rec.handover_ids)
+
+    @api.depends('incident_ids')
+    def _compute_incident_count(self):
+        for rec in self:
+            rec.incident_count = len(rec.incident_ids)
+
+    @api.depends('state')
+    def _compute_gantt_color(self):
+        color_map = {
+            'draft': 0,
+            'approved': 4,
+            'dispatched': 2,
+            'in_progress': 3,
+            'completed': 10,
+            'cancelled': 1,
+        }
+        for rec in self:
+            rec.gantt_color = color_map.get(rec.state, 0)
+
+    @api.constrains('date_from', 'date_to')
+    def _check_dates(self):
+        for rec in self:
+            if rec.date_from and rec.date_to and rec.date_to < rec.date_from:
+                raise ValidationError(_("Planned Return / End Date cannot be earlier than Deployment Start Date."))
+
+    @api.constrains('initial_meter_reading', 'return_meter_reading')
+    def _check_meter_readings(self):
+        for rec in self:
+            if rec.return_meter_reading and rec.return_meter_reading < rec.initial_meter_reading:
+                raise ValidationError(_(
+                    "Return Meter Reading (%.2f) cannot be lower than Departure Meter Reading (%.2f)."
+                ) % (rec.return_meter_reading, rec.initial_meter_reading))
 
     @api.depends('initial_meter_reading', 'return_meter_reading')
     def _compute_total_operated_units(self):
@@ -168,16 +221,43 @@ class MachineryDeploymentOrder(models.Model):
                         'default_has_perdiem_request': has_perdiem,
                     },
                 }
+            unapproved_fuel = rec.fuel_request_ids.filtered(lambda r: r.state in ('draft', 'submitted'))
+            unapproved_perdiem = rec.perdiem_request_ids.filtered(lambda r: r.state in ('draft', 'submitted'))
+            if unapproved_fuel or unapproved_perdiem:
+                raise UserError(_(
+                    "Cannot dispatch yet: linked Fuel Request(s) and/or Per-Diem Request(s) must be approved first."
+                ))
         for rec in self:
             rec.state = 'dispatched'
             rec.vehicle_id.write({'operational_status': 'on_trip'})
             rec.request_ids.write({'state': 'dispatched'})
 
+    def action_start_operations(self):
+        for rec in self:
+            if rec.state != 'dispatched':
+                raise UserError(_("Only dispatched deployment orders can start site operations."))
+            rec.state = 'in_progress'
+            rec.request_ids.write({'state': 'in_transit'})
+
     def action_return_close(self):
         for rec in self:
+            if not rec.return_meter_reading or rec.return_meter_reading <= 0:
+                raise UserError(_("Return Meter Reading must be filled before returning and closing the MDO."))
+            if rec.return_meter_reading < rec.initial_meter_reading:
+                raise UserError(_(
+                    "Return Meter Reading (%.2f) cannot be lower than Departure Meter Reading (%.2f)."
+                ) % (rec.return_meter_reading, rec.initial_meter_reading))
             rec.state = 'completed'
             rec.vehicle_id.write({'operational_status': 'available'})
             rec.request_ids.write({'state': 'completed'})
+
+    def action_cancel(self):
+        for rec in self:
+            if rec.state in ('dispatched', 'in_progress', 'completed'):
+                raise UserError(_("Cannot cancel an active or completed deployment order."))
+            rec.state = 'cancelled'
+            if rec.request_ids:
+                rec.request_ids.write({'state': 'approved'})
 
     def action_reset_to_draft(self):
         for rec in self:

@@ -76,9 +76,9 @@
               groups="elmi_logistics_fleet.group_fleet_officer,elmi_logistics_fleet.group_fleet_manager"/>
 
     <menuitem id="menu_transport_work_order_gantt"
-              name="TWO Scheduler"
+              name="TR Scheduler"
               parent="menu_logistics_scheduler_parent"
-              action="action_transport_work_order_gantt"
+              action="action_top_transport_request_gantt"
               sequence="10"/>
 
     <menuitem id="menu_mdo_gantt"
@@ -88,13 +88,13 @@
               sequence="20"/>
 
     <menuitem id="menu_top_fleet_trip_all"
-              name="Transport Work Orders (TWO)"
+              name="Transport Requests"
               parent="menu_top_fleet_trip_parent"
               action="action_top_fleet_trip_all"
               sequence="10"/>
 
     <menuitem id="menu_transport_work_order"
-              name="Consolidated Work Orders"
+              name="Consolidated Transport Requests"
               parent="menu_top_fleet_trip_parent"
               action="action_transport_work_order"
               sequence="12"/>
@@ -104,12 +104,6 @@
               parent="menu_top_fleet_trip_parent"
               action="action_top_machinery_deployment_order"
               sequence="15"/>
-
-    <menuitem id="menu_fleet_meter_reading"
-              name="Dual Meter Readings (Hours &amp; KM)"
-              parent="menu_top_fleet_trip_parent"
-              action="action_fleet_meter_reading"
-              sequence="18"/>
 
     <menuitem id="menu_top_site_log_import_wizard"
               name="Import Weekly Site Logs"

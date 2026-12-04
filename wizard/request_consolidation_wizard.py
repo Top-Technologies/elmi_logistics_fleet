@@ -6,9 +6,21 @@ from odoo.exceptions import ValidationError
 class RequestConsolidationWizard(models.TransientModel):
     _name = 'request.consolidation.wizard'
     _description = 'Transport Request Consolidation Wizard'
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        active_ids = self.env.context.get('active_ids', [])
+        if active_ids and self.env.context.get('active_model') == 'top.transport.request':
+            requests = self.env['top.transport.request'].browse(active_ids).filtered(
+                lambda r: r.state == 'approved' and not r.two_id and not r.mdo_id
+            )
+            if requests:
+                res['request_ids'] = [(6, 0, requests.ids)]
+        return res
     
     consolidation_type = fields.Selection([
-        ('two', 'Transport Work Order (TWO)'),
+        ('two', 'Transport Request'),
         ('mdo', 'Machinery Deployment Order (MDO)'),
     ], string='Consolidation Type', required=True, default='two')
     
@@ -106,7 +118,7 @@ class RequestConsolidationWizard(models.TransientModel):
             return self._create_mdo()
     
     def _create_two(self):
-        """Create Transport Work Order from selected requests"""
+        """Create Transport Request from selected requests"""
         # Create TWO
         two_vals = {
             'date': self.date,
@@ -136,7 +148,7 @@ class RequestConsolidationWizard(models.TransientModel):
         
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Transport Work Order',
+            'name': 'Transport Request',
             'res_model': 'top.transport.work.order',
             'res_id': two.id,
             'view_mode': 'form',
