@@ -5,7 +5,7 @@
         <field name="name">top.machinery.deployment.order.form</field>
         <field name="model">top.machinery.deployment.order</field>
         <field name="arch" type="xml">
-            <form string="Machinery Deployment Order">
+            <form string="Machinery, Vehicle &amp; Equipment Deployment">
                 <header>
                     <button name="action_approve" string="Approve Deployment" type="object" class="oe_highlight" invisible="state != 'draft'"/>
                     <button name="action_dispatch" string="Dispatch to Site" type="object" class="oe_highlight" invisible="state != 'approved'"/>
@@ -26,11 +26,12 @@
                     </div>
                     <group>
                         <group string="Asset &amp; Site Allocation">
-                            <field name="vehicle_id" options="{'no_create': True}" readonly="state != 'draft'"/>
-                            <field name="project_site_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="deployment_type" readonly="state != 'draft'"/>
+                            <field name="vehicle_id" string="Machinery / Vehicle / Equipment" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="project_site_id" options="{'no_create': True}" readonly="state != 'draft'" required="deployment_type == 'machinery'"/>
                             <field name="is_individual_assignment" widget="boolean_toggle" readonly="state != 'draft'"/>
-                            <field name="custodian_employee_id" invisible="not is_individual_assignment" readonly="state != 'draft'"/>
-                            <field name="operator_id" invisible="is_individual_assignment" readonly="state != 'draft'"/>
+                            <field name="custodian_employee_id" invisible="not is_individual_assignment and deployment_type != 'vehicle'" readonly="state != 'draft'"/>
+                            <field name="operator_id" readonly="state != 'draft'"/>
                             <field name="assistant_id" invisible="is_individual_assignment" readonly="state != 'draft'"/>
                         </group>
                         <group string="Schedule &amp; Meter Readings">
@@ -47,27 +48,25 @@
                     </group>
                     <notebook>
                         <page name="fuel_perdiem_page" string="Fuel &amp; Per-Diem Requests">
-                            <group string="Fuel Requests">
-                                <field name="fuel_request_ids" nolabel="1" context="{'default_mdo_id': id}">
-                                    <list>
-                                        <field name="name"/>
-                                        <field name="date"/>
-                                        <field name="estimated_fuel_liters"/>
-                                        <field name="total_fuel_liters"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                            </group>
-                            <group string="Per-Diem Requests">
-                                <field name="perdiem_request_ids" nolabel="1" context="{'default_mdo_id': id}">
-                                    <list>
-                                        <field name="name"/>
-                                        <field name="date"/>
-                                        <field name="total_amount"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                            </group>
+                            <separator string="Fuel Requests"/>
+                            <field name="fuel_request_ids" nolabel="1" context="{'default_mdo_id': id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="estimated_fuel_liters"/>
+                                    <field name="total_fuel_liters"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <separator string="Per-Diem Requests"/>
+                            <field name="perdiem_request_ids" nolabel="1" context="{'default_mdo_id': id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="total_amount"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
                         </page>
                         <page name="handovers" string="Digital Handovers &amp; Returns">
                             <field name="handover_ids" context="{'default_mdo_id': id, 'default_vehicle_id': vehicle_id, 'default_holder_id': operator_id or custodian_employee_id}">
@@ -128,8 +127,9 @@
         <field name="name">top.machinery.deployment.order.list</field>
         <field name="model">top.machinery.deployment.order</field>
         <field name="arch" type="xml">
-            <list string="Machinery Deployment Orders" create="true">
+            <list string="Machinery, Vehicle &amp; Equipment Deployments" create="true">
                 <field name="name"/>
+                <field name="deployment_type" widget="badge"/>
                 <field name="vehicle_id"/>
                 <field name="project_site_id"/>
                 <field name="operator_id"/>
@@ -180,7 +180,7 @@
 
     <!-- MDO Window Action -->
     <record id="action_top_machinery_deployment_order" model="ir.actions.act_window">
-        <field name="name">Machinery Deployments (MDO)</field>
+        <field name="name">Machinery, Vehicle &amp; Equipment Deployment</field>
         <field name="res_model">top.machinery.deployment.order</field>
         <field name="view_mode">list,kanban,form,gantt</field>
     </record>

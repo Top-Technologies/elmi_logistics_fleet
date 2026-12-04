@@ -20,7 +20,7 @@ class RequestConsolidationWizard(models.TransientModel):
         return res
     
     consolidation_type = fields.Selection([
-        ('two', 'Transport Request'),
+        ('two', 'Transport Work Order (TWO)'),
         ('mdo', 'Machinery Deployment Order (MDO)'),
     ], string='Consolidation Type', required=True, default='two')
     
@@ -148,7 +148,7 @@ class RequestConsolidationWizard(models.TransientModel):
         
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Transport Request',
+            'name': 'Transport Work Order',
             'res_model': 'top.transport.work.order',
             'res_id': two.id,
             'view_mode': 'form',

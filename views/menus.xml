@@ -94,13 +94,13 @@
               sequence="10"/>
 
     <menuitem id="menu_transport_work_order"
-              name="Consolidated Transport Requests"
+              name="Transport Work Orders"
               parent="menu_top_fleet_trip_parent"
               action="action_transport_work_order"
               sequence="12"/>
 
     <menuitem id="menu_top_machinery_deployment_order"
-              name="Machinery Deployments (MDO)"
+              name="Machinery, Vehicle &amp; Equipment Deployment"
               parent="menu_top_fleet_trip_parent"
               action="action_top_machinery_deployment_order"
               sequence="15"/>

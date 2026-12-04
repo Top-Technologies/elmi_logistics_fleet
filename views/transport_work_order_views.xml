@@ -5,7 +5,7 @@
         <field name="name">top.transport.work.order.list</field>
         <field name="model">top.transport.work.order</field>
         <field name="arch" type="xml">
-            <list string="Transport Requests" decoration-info="state=='draft'" decoration-primary="state=='confirmed'" decoration-warning="state=='in_progress'" decoration-success="state=='completed'">
+            <list string="Transport Work Orders" decoration-info="state=='draft'" decoration-primary="state=='confirmed'" decoration-warning="state=='in_progress'" decoration-success="state=='completed'">
                 <field name="name"/>
                 <field name="date"/>
                 <field name="total_est_km" sum="Total Distance"/>
@@ -21,7 +21,7 @@
         <field name="name">top.transport.work.order.form</field>
         <field name="model">top.transport.work.order</field>
         <field name="arch" type="xml">
-            <form string="Transport Request">
+            <form string="Transport Work Order">
                 <header>
                     <button name="action_confirm" string="Confirm" type="object" invisible="state != 'draft'" class="oe_highlight"/>
                     <button name="action_dispatch" string="Dispatch" type="object" invisible="state not in ('ready','confirmed')" class="oe_highlight" confirm="Are you sure you want to dispatch this work order?"/>
@@ -113,7 +113,7 @@
         <field name="name">top.transport.work.order.search</field>
         <field name="model">top.transport.work.order</field>
         <field name="arch" type="xml">
-            <search string="Search Transport Requests">
+            <search string="Search Transport Work Orders">
                 <field name="name" string="Work Order Number"/>
                 <field name="state"/>
                 <separator/>
@@ -233,13 +233,13 @@
 
     <!-- Transport Request Action -->
     <record id="action_transport_work_order" model="ir.actions.act_window">
-        <field name="name">Transport Requests</field>
+        <field name="name">Transport Work Orders</field>
         <field name="res_model">top.transport.work.order</field>
         <field name="view_mode">list,kanban,form,gantt</field>
         <field name="context">{'search_default_in_progress': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Create your first Transport Request
+                Create your first Transport Work Order
             </p>
             <p>
                 Transport Requests consolidate multiple transport requests into a single dispatch order.

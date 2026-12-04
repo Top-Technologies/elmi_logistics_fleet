@@ -155,27 +155,25 @@
 
                     <notebook>
                         <page name="fuel_perdiem_page" string="Fuel &amp; Per-Diem Requests">
-                            <group string="Fuel Requests">
-                                <field name="fuel_request_ids" nolabel="1" context="{'default_trip_id': id, 'default_transport_request_id': request_id}">
-                                    <list>
-                                        <field name="name"/>
-                                        <field name="date"/>
-                                        <field name="estimated_fuel_liters"/>
-                                        <field name="total_fuel_liters"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                            </group>
-                            <group string="Per-Diem Requests">
-                                <field name="perdiem_request_ids" nolabel="1" context="{'default_trip_id': id, 'default_transport_request_id': request_id}">
-                                    <list>
-                                        <field name="name"/>
-                                        <field name="date"/>
-                                        <field name="total_amount"/>
-                                        <field name="state" widget="badge"/>
-                                    </list>
-                                </field>
-                            </group>
+                            <separator string="Fuel Requests"/>
+                            <field name="fuel_request_ids" nolabel="1" context="{'default_trip_id': id, 'default_transport_request_id': request_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="estimated_fuel_liters"/>
+                                    <field name="total_fuel_liters"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <separator string="Per-Diem Requests"/>
+                            <field name="perdiem_request_ids" nolabel="1" context="{'default_trip_id': id, 'default_transport_request_id': request_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="total_amount"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
                         </page>
                         <page name="route_page" string="Route and Waypoints">
                             <group>

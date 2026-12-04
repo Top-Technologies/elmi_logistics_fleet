@@ -5,7 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class MachineryDeploymentOrder(models.Model):
     _name = 'top.machinery.deployment.order'
-    _description = 'Machinery and Vehicle Deployment Order (MDO)'
+    _description = 'Machinery, Vehicle & Equipment Deployment'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'create_date desc, id desc'
 
@@ -27,6 +27,11 @@ class MachineryDeploymentOrder(models.Model):
     )
     request_count = fields.Integer(string='Request Count', compute='_compute_request_count')
 
+    deployment_type = fields.Selection([
+        ('machinery', 'Machinery'),
+        ('vehicle', 'Vehicle (Long-Term / Personnel)'),
+        ('equipment', 'Equipment'),
+    ], string='Deployment Type', default='machinery', required=True, tracking=True)
     vehicle_id = fields.Many2one(
         'fleet.vehicle',
         string='Machinery / Asset Assigned',
@@ -59,7 +64,7 @@ class MachineryDeploymentOrder(models.Model):
     project_site_id = fields.Many2one(
         'top.logistics.location',
         string='Destination Project Site / Camp',
-        required=True,
+        required=False,
         tracking=True,
     )
 
