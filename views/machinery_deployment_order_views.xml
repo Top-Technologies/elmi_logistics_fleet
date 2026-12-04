@@ -10,6 +10,7 @@
                     <button name="action_approve" string="Approve Deployment" type="object" class="oe_highlight" invisible="state != 'draft'"/>
                     <button name="action_dispatch" string="Dispatch to Site" type="object" class="oe_highlight" invisible="state != 'approved'"/>
                     <button name="action_return_close" string="Return &amp; Close MDO" type="object" class="btn-success" invisible="state not in ('dispatched', 'in_progress')"/>
+                    <button name="action_report_incident" string="Report Incident" type="object" class="btn-danger" invisible="state not in ('dispatched', 'in_progress')"/>
                     <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state not in ('completed', 'cancelled')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,approved,dispatched,in_progress,completed"/>
                 </header>
@@ -134,5 +135,86 @@
         <field name="name">Machinery Deployments (MDO)</field>
         <field name="res_model">top.machinery.deployment.order</field>
         <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <!-- MDO Gantt View -->
+    <record id="view_top_machinery_deployment_order_gantt" model="ir.ui.view">
+        <field name="name">top.machinery.deployment.order.gantt</field>
+        <field name="model">top.machinery.deployment.order</field>
+        <field name="arch" type="xml">
+            <gantt 
+                date_start="date_from" 
+                date_stop="date_to"
+                default_group_by="vehicle_id"
+                color="state"
+                decoration-success="state == 'completed'"
+                decoration-warning="state in ('dispatched', 'in_progress')"
+                decoration-info="state == 'approved'"
+                decoration-danger="state == 'cancelled'"
+                plan="false"
+                create="true"
+                edit="true"
+                delete="false">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="project_site_id"/>
+                <field name="operator_id"/>
+                <field name="state"/>
+                <field name="total_operated_units"/>
+                <templates>
+                    <div t-name="gantt-popover">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12">
+                                    <strong><t t-esc="name"/></strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">Machine:</div>
+                                <div class="col-6"><t t-esc="vehicle_id[1]"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">Site:</div>
+                                <div class="col-6"><t t-esc="project_site_id[1]"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">Operator:</div>
+                                <div class="col-6"><t t-esc="operator_id[1]"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">Units:</div>
+                                <div class="col-6"><t t-esc="total_operated_units"/></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">Status:</div>
+                                <div class="col-6"><t t-esc="state"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </templates>
+            </gantt>
+        </field>
+    </record>
+
+    <!-- MDO Gantt Scheduler Action (Standalone) -->
+    <record id="action_top_machinery_deployment_order_gantt" model="ir.actions.act_window">
+        <field name="name">MDO Scheduler</field>
+        <field name="res_model">top.machinery.deployment.order</field>
+        <field name="view_mode">list,kanban,form,gantt</field>
+        <field name="view_id" ref="view_top_machinery_deployment_order_gantt"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No machinery deployments scheduled
+            </p>
+            <p>
+                The Gantt scheduler provides a visual timeline of machinery deployments.
+                Group by machine or site to manage resource allocation and scheduling.
+            </p>
+        </field>
+    </record>
+
+    <!-- Update existing MDO action to include Gantt -->
+    <record id="action_top_machinery_deployment_order" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,form,gantt</field>
     </record>
 </odoo>

@@ -68,11 +68,36 @@
               sequence="20"
               groups="elmi_logistics_fleet.group_fleet_supervisor,elmi_logistics_fleet.group_fleet_officer,elmi_logistics_fleet.group_fleet_manager,elmi_logistics_fleet.group_logistics_management"/>
 
+    <!-- 2.1 NEW: Scheduler Submenu -->
+    <menuitem id="menu_logistics_scheduler_parent"
+              name="Scheduler (Gantt)"
+              parent="menu_top_fleet_trip_parent"
+              sequence="5"
+              groups="elmi_logistics_fleet.group_fleet_officer,elmi_logistics_fleet.group_fleet_manager"/>
+
+    <menuitem id="menu_transport_work_order_gantt"
+              name="TWO Scheduler"
+              parent="menu_logistics_scheduler_parent"
+              action="action_transport_work_order_gantt"
+              sequence="10"/>
+
+    <menuitem id="menu_mdo_gantt"
+              name="MDO Scheduler"
+              parent="menu_logistics_scheduler_parent"
+              action="action_top_machinery_deployment_order_gantt"
+              sequence="20"/>
+
     <menuitem id="menu_top_fleet_trip_all"
               name="Transport Work Orders (TWO)"
               parent="menu_top_fleet_trip_parent"
               action="action_top_fleet_trip_all"
               sequence="10"/>
+
+    <menuitem id="menu_transport_work_order"
+              name="Consolidated Work Orders"
+              parent="menu_top_fleet_trip_parent"
+              action="action_transport_work_order"
+              sequence="12"/>
 
     <menuitem id="menu_top_machinery_deployment_order"
               name="Machinery Deployments (MDO)"
@@ -115,6 +140,18 @@
               parent="menu_top_fleet_trip_parent"
               action="action_top_fleet_accident"
               sequence="40"/>
+
+    <menuitem id="menu_mdo_incident"
+              name="MDO Incidents"
+              parent="menu_top_fleet_trip_parent"
+              action="action_mdo_incident"
+              sequence="42"/>
+
+    <menuitem id="menu_fleet_insurance_claim"
+              name="Insurance Claims"
+              parent="menu_top_fleet_trip_parent"
+              action="action_fleet_insurance_claim"
+              sequence="44"/>
 
     <!-- 2.5 Vehicle Inspections Main Menu -->
     <menuitem id="menu_top_fleet_vehicle_inspection"
@@ -179,6 +216,18 @@
               parent="menu_top_fleet_fuel_parent"
               action="action_top_fleet_fuel_log"
               sequence="25"/>
+
+    <menuitem id="menu_fleet_fuel_request"
+              name="Fuel Requests"
+              parent="menu_top_fleet_fuel_parent"
+              action="action_fleet_fuel_request"
+              sequence="27"/>
+
+    <menuitem id="menu_fleet_perdiem_request"
+              name="Per-Diem Requests"
+              parent="menu_top_fleet_fuel_parent"
+              action="action_fleet_perdiem_request"
+              sequence="29"/>
 
     <!-- 6. Configuration Menu Header -->
     <menuitem id="menu_top_logistics_config_parent"

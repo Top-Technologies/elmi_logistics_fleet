@@ -1,6 +1,6 @@
 {
     'name': 'Elmi Logistics Fleet Management System',
-    'version': '19.0.1.0.0',
+    'version': '19.0.2.0.0',
     'category': 'Logistics/Fleet',
     'summary': 'Elmi Olindo Comprehensive Fleet Management with GPS Telematics, Fuel Analytics & Trip Execution',
     'description': """
@@ -22,7 +22,7 @@ Enterprise-grade fleet management module for Odoo 19 with:
 
 Fully compliant with ISO 15614 Fleet Management Standards.
     """,
-    'author': 'Elmi Olindo Contractors PLC',
+    'author': 'Top Tech',
     'website': 'https://www.topengineering.com',
     'license': 'LGPL-3',
     'depends': [
@@ -30,7 +30,10 @@ Fully compliant with ISO 15614 Fleet Management Standards.
         'mail',
         'fleet',
         'hr',
+        'maintenance',
+        'product',
         'web',
+        'web_gantt',
     ],
     'data': [
         # Security
@@ -50,14 +53,17 @@ Fully compliant with ISO 15614 Fleet Management Standards.
         'views/transport_request_reject_wizard_views.xml',
         'views/vehicle_assignment_wizard_views.xml',
         'views/fleet_dispatch_wizard_views.xml',
+        'views/fleet_pre_dispatch_wizard_views.xml',
         'views/trip_return_wizard_views.xml',
         'views/fuel_consumption_report_wizard_views.xml',
         'views/fleet_enroute_stop_wizard_views.xml',
         'views/top_site_log_import_wizard_views.xml',
+        'views/request_consolidation_wizard_views.xml',
 
         # Views
         'views/transport_request_views.xml',
         'views/transport_request_type_views.xml',
+        'views/transport_work_order_views.xml',
         'views/fleet_trip_views.xml',
         'views/machinery_deployment_order_views.xml',
         'views/fleet_meter_reading_views.xml',
@@ -65,6 +71,10 @@ Fully compliant with ISO 15614 Fleet Management Standards.
         'views/fleet_vehicle_views.xml',
         'views/hr_employee_views.xml',
         'views/vehicle_inspection_views.xml',
+        'views/fleet_fuel_request_views.xml',
+        'views/fleet_perdiem_request_views.xml',
+        'views/mdo_incident_views.xml',
+        'views/fleet_insurance_claim_views.xml',
         'views/gps_device_views.xml',
         'views/gps_provider_views.xml',
         'views/gps_event_views.xml',

@@ -63,5 +63,56 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <!-- Transport Work Order Sequence -->
+        <record id="seq_transport_work_order" model="ir.sequence">
+            <field name="name">Transport Work Order</field>
+            <field name="code">top.transport.work.order</field>
+            <field name="prefix">TWO_%(year)s%(month)s%(day)s_</field>
+            <field name="padding">3</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Fuel Request Sequence -->
+        <record id="seq_fleet_fuel_request" model="ir.sequence">
+            <field name="name">Fleet Fuel Request</field>
+            <field name="code">fleet.fuel.request</field>
+            <field name="prefix">FR_%(year)s%(month)s%(day)s_</field>
+            <field name="padding">3</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Per-Diem Request Sequence -->
+        <record id="seq_fleet_perdiem_request" model="ir.sequence">
+            <field name="name">Fleet Per-Diem Request</field>
+            <field name="code">fleet.perdiem.request</field>
+            <field name="prefix">PD_%(year)s%(month)s%(day)s_</field>
+            <field name="padding">3</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- MDO Incident Sequence -->
+        <record id="seq_mdo_incident" model="ir.sequence">
+            <field name="name">MDO Incident Report</field>
+            <field name="code">mdo.incident</field>
+            <field name="prefix">MDO_INC_%(year)s%(month)s%(day)s_</field>
+            <field name="padding">3</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Insurance Claim Sequence -->
+        <record id="seq_fleet_insurance_claim" model="ir.sequence">
+            <field name="name">Fleet Insurance Claim</field>
+            <field name="code">fleet.insurance.claim</field>
+            <field name="prefix">INS_%(year)s%(month)s%(day)s_</field>
+            <field name="padding">3</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
     </data>
 </odoo>

@@ -365,7 +365,17 @@ export class LogisticsDashboard extends Component {
         });
     }
 
-    openFuelLogs(domain = [], name = "Fuel Transactions") {
+    openFuelLogs(domain = [], name = "Fuel Cost & Trip Analysis") {
+        if (!domain || domain.length === 0) {
+            this.action.doAction({
+                type: "ir.actions.act_window",
+                name: "Fuel Cost & Trip Analysis",
+                res_model: "top.fleet.fuel.analysis",
+                views: [[false, "pivot"], [false, "graph"], [false, "list"], [false, "form"]],
+                target: "current",
+            });
+            return;
+        }
         this.action.doAction({
             type: "ir.actions.act_window",
             name: name,

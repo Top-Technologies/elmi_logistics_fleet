@@ -610,7 +610,27 @@ class FleetTrip(models.Model):
 
     def action_dispatch(self):
         """Directly dispatch the trip to 'Dispatched' state without the inspection wizard.
-        Vehicle inspections are performed separately via the Vehicle Inspections menu."""
+        If no Fuel Request or Per-Diem Request exists, prompt the user with an option
+        to raise them or bypass and dispatch immediately."""
+        if not self.env.context.get('bypass_pre_dispatch_check') and len(self) == 1:
+            trip = self
+            if trip.state != 'ready':
+                raise UserError(_("Only trips in 'Ready' state can be dispatched."))
+            has_fuel = bool(self.env['fleet.fuel.request'].search_count([('trip_id', '=', trip.id)]))
+            has_perdiem = bool(self.env['fleet.perdiem.request'].search_count([('trip_id', '=', trip.id)]))
+            if not has_fuel or not has_perdiem:
+                return {
+                    'name': _('Pre-Dispatch Fuel & Per-Diem Check'),
+                    'type': 'ir.actions.act_window',
+                    'res_model': 'fleet.pre.dispatch.wizard',
+                    'view_mode': 'form',
+                    'target': 'new',
+                    'context': {
+                        'default_trip_id': trip.id,
+                        'default_has_fuel_request': has_fuel,
+                        'default_has_perdiem_request': has_perdiem,
+                    },
+                }
         for trip in self:
             if trip.state != 'ready':
                 raise UserError(_("Only trips in 'Ready' state can be dispatched."))

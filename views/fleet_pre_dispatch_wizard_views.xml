@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fleet_pre_dispatch_wizard_form" model="ir.ui.view">
+        <field name="name">fleet.pre.dispatch.wizard.form</field>
+        <field name="model">fleet.pre.dispatch.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Pre-Dispatch Fuel &amp; Per-Diem Check">
+                <div class="alert alert-info" role="alert">
+                    <strong>Pre-Dispatch Notice:</strong>
+                    No Fuel Request and/or Per-Diem Request has been raised yet for this order.
+                    You can raise them below before dispatching, or click <strong>Bypass &amp; Dispatch</strong> to proceed without them.
+                </div>
+                <field name="trip_id" invisible="1"/>
+                <field name="mdo_id" invisible="1"/>
+                <field name="has_fuel_request" invisible="1"/>
+                <field name="has_perdiem_request" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+
+                <group>
+                    <group string="Fuel Request" invisible="has_fuel_request">
+                        <field name="raise_fuel_request"/>
+                        <field name="estimated_fuel_liters" invisible="not raise_fuel_request"/>
+                        <field name="emergency_buffer_pct" invisible="not raise_fuel_request"/>
+                    </group>
+                    <group string="Per-Diem Request" invisible="has_perdiem_request">
+                        <field name="raise_perdiem_request"/>
+                        <field name="trip_days" invisible="not raise_perdiem_request"/>
+                        <field name="daily_rate" invisible="not raise_perdiem_request"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_confirm_and_dispatch" string="Create Selected &amp; Dispatch" type="object" class="btn-primary"/>
+                    <button name="action_bypass_and_dispatch" string="Bypass &amp; Dispatch" type="object" class="btn-secondary"/>
+                    <button string="Cancel" class="btn-link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -307,7 +307,7 @@
                                     <span class="tr-val-blue" t-esc="doc.requester_position or (doc.employee_id.job_title if doc.employee_id and doc.employee_id.job_title else '')"/>
                                 </td>
                                 <td colspan="2">
-                                    <strong>Reference Work Order No.</strong> 
+                                    <strong>Reference Manual Transport Request No.</strong> 
                                     <span class="tr-val-red" t-esc="doc.reference_work_order_no or ''"/>
                                 </td>
                             </tr>

@@ -114,7 +114,7 @@
 
                             <!-- Mid-Left: Reference Work Order No -->
                             <div class="col-md-3 px-3 border-end">
-                                <div class="tr_header_label">Reference Work Order No.</div>
+                                <div class="tr_header_label">Reference Manual Transport Request No.</div>
                                 <div class="mt-1">
                                     <field name="reference_work_order_no" class="tr_header_val_mono" placeholder="e.g. MDQ_260726_001" readonly="state != 'draft'"/>
                                 </div>
@@ -355,15 +355,6 @@
 
                         <page name="allocation_page" string="Allocation and Fleet Audit" invisible="state in ('draft', 'submitted', 'under_review')">
                             <group>
-                                <group string="Assigned Vehicle and Maintenance Status">
-                                    <field name="assigned_vehicle_id"/>
-                                    <field name="vehicle_last_service_date"/>
-                                    <field name="vehicle_next_service_date"/>
-                                    <field name="vehicle_service_status" widget="badge"
-                                           decoration-danger="vehicle_service_status == 'due'"
-                                           decoration-success="vehicle_service_status == 'ok'"/>
-                                    <field name="vehicle_is_service_due" widget="boolean_toggle" invisible="not vehicle_is_service_due"/>
-                                </group>
                                 <group string="Assigned Driver and License Compliance">
                                     <field name="assigned_driver_id"/>
                                     <field name="driver_license_expiry_date"/>

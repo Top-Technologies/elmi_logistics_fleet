@@ -6,4 +6,5 @@ from . import fuel_consumption_report_wizard
 from . import fleet_activity_report_wizard
 from . import fleet_enroute_stop_wizard
 from . import top_site_log_import_wizard
-
+# NEW WIZARD - Critical Requirements Implementation
+from . import request_consolidation_wizard

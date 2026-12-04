@@ -32,6 +32,33 @@ class FleetTripWaypoint(models.Model):
         string='Linked Request',
         help='Specific transport request this stop belongs to if part of a consolidated multi-request order.',
     )
+    source_request_id = fields.Many2one(
+        'top.transport.request',
+        string='Source Transport Request',
+        help='The original transport request this stop was created from (for consolidation tracking)'
+    )
+    source_request_name = fields.Char(
+        related='source_request_id.name',
+        string='Source Request No',
+        store=True,
+        help='Display name of the source request for quick reference'
+    )
+    source_request_type = fields.Selection(
+        related='source_request_id.request_type',
+        string='Request Type',
+        store=True
+    )
+    # TWO/MDO relationship
+    two_id = fields.Many2one(
+        'top.transport.work.order',
+        string='Transport Work Order',
+        help='TWO this waypoint belongs to'
+    )
+    mdo_id = fields.Many2one(
+        'top.machinery.deployment.order',
+        string='Machinery Deployment Order',
+        help='MDO this waypoint belongs to'
+    )
     cargo_or_passenger_notes = fields.Char(string='Passenger / Cargo Details')
     estimated_arrival = fields.Datetime(string='Estimated Arrival')
     actual_arrival = fields.Datetime(string='Actual Arrival')

@@ -151,6 +151,23 @@ class MachineryDeploymentOrder(models.Model):
             rec.request_ids.write({'state': 'assigned'})
 
     def action_dispatch(self):
+        if not self.env.context.get('bypass_pre_dispatch_check') and len(self) == 1:
+            rec = self
+            has_fuel = bool(self.env['fleet.fuel.request'].search_count([('mdo_id', '=', rec.id)]))
+            has_perdiem = bool(self.env['fleet.perdiem.request'].search_count([('mdo_id', '=', rec.id)]))
+            if not has_fuel or not has_perdiem:
+                return {
+                    'name': _('Pre-Dispatch Fuel & Per-Diem Check'),
+                    'type': 'ir.actions.act_window',
+                    'res_model': 'fleet.pre.dispatch.wizard',
+                    'view_mode': 'form',
+                    'target': 'new',
+                    'context': {
+                        'default_mdo_id': rec.id,
+                        'default_has_fuel_request': has_fuel,
+                        'default_has_perdiem_request': has_perdiem,
+                    },
+                }
         for rec in self:
             rec.state = 'dispatched'
             rec.vehicle_id.write({'operational_status': 'on_trip'})
@@ -170,6 +187,21 @@ class MachineryDeploymentOrder(models.Model):
             rec.vehicle_id.write({'operational_status': 'available'})
             if rec.request_ids:
                 rec.request_ids.write({'state': 'approved'})
+
+    def action_report_incident(self):
+        self.ensure_one()
+        return {
+            'name': _('Report MDO Incident'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'mdo.incident',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_mdo_id': self.id,
+                'default_vehicle_id': self.vehicle_id.id if self.vehicle_id else False,
+                'default_operator_id': self.operator_id.id if self.operator_id else False,
+            },
+        }
 
 
 class MdoExtension(models.Model):

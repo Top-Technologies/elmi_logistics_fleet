@@ -22,4 +22,10 @@ from . import fleet_meter_reading
 from . import fleet_vehicle_handover
 from . import machinery_deployment_order
 from . import two_amendment
-
+# NEW MODELS - Critical Requirements Implementation
+from . import transport_work_order
+from . import fleet_fuel_request
+from . import fleet_perdiem_request
+from . import mdo_incident
+from . import fleet_insurance_claim
+from . import fleet_pre_dispatch_wizard

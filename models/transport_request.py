@@ -96,10 +96,10 @@ class TransportRequest(models.Model):
         help="e.g. PROJECT MANAGER",
     )
     reference_work_order_no = fields.Char(
-        string='Reference Work Order No',
+        string='Reference Manual Transport Request No',
+        help='Manual reference number from paper-based or external transport requests (e.g. MDO_260726_001)',
         copy=False,
         tracking=True,
-        help="e.g. MDO_260726_001",
     )
     # Origin Breakdown Fields (Pick up Address)
     origin_description = fields.Char(string='Origin Description')
@@ -295,6 +295,28 @@ class TransportRequest(models.Model):
         tracking=True,
         index=True,
         copy=False,
+    )
+
+    # Consolidation tracking (Requirements 2 & 3)
+    two_id = fields.Many2one(
+        'top.transport.work.order',
+        string='Transport Work Order (TWO)',
+        readonly=True,
+        tracking=True,
+        help='TWO this request was consolidated into'
+    )
+    mdo_id = fields.Many2one(
+        'top.machinery.deployment.order',
+        string='Machinery Deployment Order (MDO)',
+        readonly=True,
+        tracking=True,
+        help='MDO this request was consolidated into'
+    )
+    is_consolidated = fields.Boolean(
+        string='Consolidated',
+        compute='_compute_is_consolidated',
+        store=True,
+        help='True if request is part of a TWO or MDO'
     )
 
     # Workflow & Approval Metadata (Section 9)
@@ -548,6 +570,12 @@ class TransportRequest(models.Model):
                 record.department_id = record.employee_id.department_id
             elif not record.department_id:
                 record.department_id = False
+
+    @api.depends('two_id', 'mdo_id')
+    def _compute_is_consolidated(self):
+        """Check if request is consolidated into TWO or MDO"""
+        for record in self:
+            record.is_consolidated = bool(record.two_id or record.mdo_id)
 
     @api.constrains('required_date', 'return_date')
     def _check_dates(self):
